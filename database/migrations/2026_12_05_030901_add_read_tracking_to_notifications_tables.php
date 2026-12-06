@@ -1,0 +1,46 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        if (Schema::hasTable('bookings') && !Schema::hasColumn('bookings', 'cancelled_seen_at')) {
+            Schema::table('bookings', function (Blueprint $table) {
+                $table->timestamp('cancelled_seen_at')->nullable()->after('status');
+            });
+        }
+
+        $contactTable = Schema::hasTable('contact_messages')
+            ? 'contact_messages'
+            : (Schema::hasTable('contacts') ? 'contacts' : null);
+
+        if ($contactTable && !Schema::hasColumn($contactTable, 'read_at')) {
+            Schema::table($contactTable, function (Blueprint $table) {
+                $table->timestamp('read_at')->nullable();
+            });
+        }
+    }
+
+    public function down(): void
+    {
+        if (Schema::hasTable('bookings') && Schema::hasColumn('bookings', 'cancelled_seen_at')) {
+            Schema::table('bookings', function (Blueprint $table) {
+                $table->dropColumn('cancelled_seen_at');
+            });
+        }
+
+        $contactTable = Schema::hasTable('contact_messages')
+            ? 'contact_messages'
+            : (Schema::hasTable('contacts') ? 'contacts' : null);
+
+        if ($contactTable && Schema::hasColumn($contactTable, 'read_at')) {
+            Schema::table($contactTable, function (Blueprint $table) {
+                $table->dropColumn('read_at');
+            });
+        }
+    }
+};
